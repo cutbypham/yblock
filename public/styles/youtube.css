@@ -1,0 +1,119 @@
+[data-yblock-hidden="1"] {
+  display: none !important;
+}
+
+#yblock-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(18, 18, 22, 0.94);
+  color: #f4f4f5;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html:not([dark]) #yblock-toast {
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+#yblock-toast button {
+  border: none;
+  border-radius: 5px;
+  padding: 4px 10px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#yblock-toast button:hover {
+  background: #dc2626;
+}
+
+#yblock-watch-block-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  flex-shrink: 0;
+  margin-left: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  border-radius: 18px;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 34px;
+  cursor: pointer;
+  background: rgba(239, 68, 68, 0.14);
+  color: #f87171;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+#yblock-watch-block-btn:hover {
+  background: rgba(239, 68, 68, 0.24);
+  border-color: rgba(239, 68, 68, 0.8);
+}
+
+html:not([dark]) #yblock-watch-block-btn {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.45);
+}
+
+html:not([dark]) #yblock-watch-block-btn:hover {
+  background: rgba(220, 38, 38, 0.18);
+  border-color: rgba(220, 38, 38, 0.75);
+}
+
+html:not([dark]) #yblock-watch-block-btn[data-blocked="1"],
+html #yblock-watch-block-btn[data-blocked="1"] {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+html:not([dark]) #yblock-watch-block-btn[data-blocked="1"]:hover,
+html #yblock-watch-block-btn[data-blocked="1"]:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+#yblock-thumb-block-btn {
+  position: fixed;
+  z-index: 2147483646;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 6px;
+  background: rgba(220, 38, 38, 0.92);
+  color: #ffffff;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(4px);
+}
+
+#yblock-thumb-block-btn:hover {
+  background: #b91c1c;
+}

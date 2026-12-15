@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YBlock Options</title>
+    <link rel="stylesheet" href="styles/ui.css" />
+  </head>
+  <body class="options-body">
+    <header class="bar">
+      <div>
+        <h1>YBlock Settings</h1>
+        <div class="muted">One rule per line. Wrap RegEx patterns like <code>/pattern/i</code>.</div>
+      </div>
+      <div class="row">
+        <span id="saveStatus" class="status-ok"></span>
+        <button id="saveBtn" type="button">Save Changes</button>
+      </div>
+    </header>
+
+    <section class="card grid-2">
+      <div>
+        <h2>Channel Names</h2>
+        <textarea id="channelNames" placeholder="Channel Name&#10;/spam.*channel/i"></textarea>
+      </div>
+      <div>
+        <h2>Channel IDs / @handles</h2>
+        <textarea id="channelIds" placeholder="UCxxxxxxxxxxxxxxxxxxxxxx&#10;@somehandle"></textarea>
+      </div>
+      <div>
+        <h2>Video Titles (Keywords / RegEx)</h2>
+        <textarea id="titles" placeholder="clickbait&#10;/reaction/i"></textarea>
+      </div>
+      <div>
+        <h2>Video IDs</h2>
+        <textarea id="videoIds" placeholder="dQw4w9WgXcQ"></textarea>
+      </div>
+      <div>
+        <h2>Comment Authors</h2>
+        <textarea id="commentUsers" placeholder="SpamUser&#10;/@botaccount/i"></textarea>
+      </div>
+      <div>
+        <h2>Comment Keywords / RegEx</h2>
+        <textarea id="commentKeywords" placeholder="check my profile&#10;/free crypto/i"></textarea>
+      </div>
+    </section>
+
+    <section class="card grid-2">
+      <div>
+        <h2>UI &amp; Content Filters</h2>
+        <div class="toggle-row">
+          <label for="enabled">Extension Enabled</label>
+          <input id="enabled" type="checkbox" />
+        </div>
+        <div class="toggle-row">
+          <label for="hideShorts">Hide Shorts</label>
+          <input id="hideShorts" type="checkbox" />
+        </div>
+        <div class="toggle-row">
+          <label for="hideMovies">Hide Movies</label>
+          <input id="hideMovies" type="checkbox" />
+        </div>
+        <div class="toggle-row">
+          <label for="hideMixes">Hide Mixes</label>
+          <input id="hideMixes" type="checkbox" />
+        </div>
+        <div class="toggle-row">
+          <label for="hideWatched">Hide Watched Videos</label>
+          <input id="hideWatched" type="checkbox" />
+        </div>
+        <div class="toggle-row">
+          <label for="watchedThreshold">Watched Threshold (%)</label>
+          <input id="watchedThreshold" type="number" min="1" max="100" style="width: 80px" />
+        </div>
+        <div class="toggle-row">
+          <label for="autoNotInterested">Auto-click "Not interested" on Homepage</label>
+          <input id="autoNotInterested" type="checkbox" />
+        </div>
+      </div>
+
+      <div>
+        <h2>Hover Channel-Block Shortcut</h2>
+        <div class="muted" style="margin-bottom: 10px">
+          Hover over any YouTube video card and press this shortcut to block its channel instantly.
+          Manage it in Chrome's extension shortcuts page.
+        </div>
+        <div class="row" style="justify-content: space-between; margin-top: 8px">
+          <span>Current shortcut: <strong id="currentShortcut">Alt+F</strong></span>
+          <button id="openShortcutsBtn" class="secondary" type="button">
+            Configure in Chrome Shortcuts
+          </button>
+        </div>
+
+        <h2 style="margin-top: 18px">Backup &amp; Restore</h2>
+        <div class="row">
+          <button id="exportBtn" class="secondary" type="button">Export JSON</button>
+          <button id="importBtn" class="secondary" type="button">Import JSON</button>
+          <input id="importFile" type="file" accept="application/json" style="display: none" />
+        </div>
+      </div>
+    </section>
+
+    <script src="options.js"></script>
+  </body>
+</html>

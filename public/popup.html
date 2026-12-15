@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YBlock</title>
+    <link rel="stylesheet" href="styles/ui.css" />
+  </head>
+  <body class="popup-body">
+    <header class="bar">
+      <h1>YBlock</h1>
+      <label class="row" style="gap: 6px; cursor: pointer">
+        <span id="enabled-label" class="muted">Enabled</span>
+        <input id="enabled" type="checkbox" />
+      </label>
+    </header>
+
+    <section class="card">
+      <div class="toggle-row">
+        <label for="hideShorts">Hide Shorts</label>
+        <input id="hideShorts" type="checkbox" />
+      </div>
+      <div class="toggle-row">
+        <label for="hideMovies">Hide Movies</label>
+        <input id="hideMovies" type="checkbox" />
+      </div>
+      <div class="toggle-row">
+        <label for="hideMixes">Hide Mixes</label>
+        <input id="hideMixes" type="checkbox" />
+      </div>
+      <div class="toggle-row">
+        <label for="hideWatched">Hide Watched Videos</label>
+        <input id="hideWatched" type="checkbox" />
+      </div>
+      <div class="toggle-row">
+        <label for="autoNotInterested">Auto "Not interested" on Home</label>
+        <input id="autoNotInterested" type="checkbox" />
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Quick Block</h2>
+      <div class="row" style="margin-bottom: 8px">
+        <select id="quickField" style="width: 115px">
+          <option value="channelNames">Channel</option>
+          <option value="titles">Title</option>
+          <option value="commentKeywords">Comment</option>
+        </select>
+        <input id="quickValue" type="text" placeholder="Name, keyword, or /regex/" />
+      </div>
+      <div class="row" style="justify-content: space-between">
+        <span id="quickStatus" class="muted">Hover shortcut: <strong id="shortcutHint"></strong></span>
+        <button id="quickAddBtn" type="button">Add Rule</button>
+      </div>
+    </section>
+
+    <button id="openOptionsBtn" class="secondary" style="width: 100%" type="button">
+      Open All Rules &amp; Settings
+    </button>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
