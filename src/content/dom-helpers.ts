@@ -71,6 +71,33 @@ export function distanceToRect(
   return Math.hypot(dx, dy);
 }
 
+export interface ThumbButtonPosition {
+  top: number;
+  left: number;
+}
+
+/**
+ * Computes the fixed viewport coordinates for the thumbnail Block button,
+ * keeping it pinned at the thumbnail's top-left corner and returning null
+ * if that corner is scrolled under a sticky top overlay.
+ */
+export function computeThumbButtonPosition(
+  rect: Pick<RectLike, 'left' | 'top' | 'bottom'>,
+  minVisibleTop: number,
+  buttonHeight = 28,
+  inset = 8,
+): ThumbButtonPosition | null {
+  const top = rect.top + inset;
+  if (top < minVisibleTop || top + buttonHeight > rect.bottom - 4) {
+    return null;
+  }
+  const left = Math.max(rect.left + inset, inset);
+  return {
+    top: Math.round(top),
+    left: Math.round(left),
+  };
+}
+
 export function extractVideoIdFromHref(href: string | null | undefined): string | undefined {
   if (!href) return undefined;
   try {
@@ -234,11 +261,51 @@ export function findVideoCardAtPoint(
   return null;
 }
 
-const VIEW_COUNT_OR_AGE_RE = /^\d+([.,]\d+)?\s*[KMB]?\s*(views|watching)\b/i;
+const NON_CHANNEL_METADATA_RE =
+  /^(?:[•·|\-–—]+|No views|\d+(?:[.,]\d+)?\s*[KMB]?(?:\s*(?:views|watching)\b)?|(?:Streamed|Premiered|Scheduled)?\s*\d+\s*(?:s|sec|seconds?|m|min|minutes?|h|hr|hours?|d|days?|w|wk|weeks?|mo|mos|months?|y|yr|years?)\s+ago|LIVE|UPCOMING|PREMIERE|New|4K|HD|CC|Members only|Sponsored)$/i;
+
+const CONTENT_METADATA_ROW_SELECTOR = [
+  'yt-content-metadata-view-model .yt-content-metadata-view-model__metadata-row',
+  'yt-content-metadata-view-model .yt-content-metadata-view-model-wiz__metadata-row',
+  'yt-content-metadata-view-model .ytContentMetadataViewModelMetadataRow',
+  'yt-content-metadata-view-model [class*="metadata-row"]',
+  'yt-content-metadata-view-model [class*="MetadataRow"]',
+].join(', ');
+
+const CONTENT_METADATA_TEXT_SELECTOR =
+  '.yt-core-attributed-string, yt-attributed-string, yt-formatted-string, span, a';
+
+function pickChannelTextFromElements(elements: Iterable<Element>): string | undefined {
+  for (const el of elements) {
+    const text = el.textContent?.trim();
+    if (text && !NON_CHANNEL_METADATA_RE.test(text)) {
+      return text;
+    }
+  }
+  return undefined;
+}
+
+function extractChannelNameFromContentMetadata(card: Element): string | undefined {
+  const rows = card.querySelectorAll(CONTENT_METADATA_ROW_SELECTOR);
+  for (const row of rows) {
+    const inner = pickChannelTextFromElements(row.querySelectorAll(CONTENT_METADATA_TEXT_SELECTOR));
+    if (inner) return inner;
+    const direct = row.textContent?.trim();
+    if (direct && !NON_CHANNEL_METADATA_RE.test(direct)) {
+      return direct;
+    }
+  }
+
+  return pickChannelTextFromElements(
+    card.querySelectorAll(
+      'yt-content-metadata-view-model .yt-core-attributed-string, yt-content-metadata-view-model yt-attributed-string, yt-content-metadata-view-model span',
+    ),
+  );
+}
 
 export function extractVideoMetadataFromCard(card: Element): VideoMetadata {
   const link = card.querySelector<HTMLAnchorElement>(
-    'a#thumbnail[href], a#video-title-link[href], a#video-title[href], a.yt-lockup-view-model__content-image[href], a.yt-lockup-metadata-view-model__title[href], a[href*="/watch?v="], a[href*="/shorts/"]',
+    'a#thumbnail[href], a#video-title-link[href], a#video-title[href], a.yt-lockup-view-model__content-image[href], a.yt-lockup-metadata-view-model__title[href], a[class*="ContentImage"][href], a[class*="Title"][href], a[href*="/watch?v="], a[href*="/shorts/"]',
   );
   const href = link?.getAttribute('href');
   const videoId = extractVideoIdFromHref(href);
@@ -248,7 +315,7 @@ export function extractVideoMetadataFromCard(card: Element): VideoMetadata {
     Boolean(href?.includes('/shorts/'));
 
   const titleEl = card.querySelector(
-    '#video-title, #video-title-link, h3 a, .yt-lockup-metadata-view-model__title, .shortsLockupViewModelHostMetadataTitle',
+    '#video-title, #video-title-link, h3 a, .yt-lockup-metadata-view-model__title, .ytLockupMetadataViewModelTitle, .shortsLockupViewModelHostMetadataTitle',
   );
   const title = titleEl?.textContent?.trim() || undefined;
 
@@ -283,27 +350,18 @@ export function extractVideoMetadataFromCard(card: Element): VideoMetadata {
     channelName =
       card
         .querySelector(
-          'ytd-channel-name #text, ytd-channel-name yt-formatted-string, #channel-name #text, #byline-container #text',
+          'ytd-channel-name #text, ytd-channel-name yt-formatted-string, #channel-name #text, #byline-container #text, #byline',
         )
         ?.textContent?.trim() || undefined;
   }
 
   if (!channelName) {
-    const metaStrings = card.querySelectorAll(
-      'yt-content-metadata-view-model .yt-content-metadata-view-model__metadata-row .yt-core-attributed-string',
-    );
-    for (const el of metaStrings) {
-      const text = el.textContent?.trim();
-      if (text && !VIEW_COUNT_OR_AGE_RE.test(text)) {
-        channelName = text;
-        break;
-      }
-    }
+    channelName = extractChannelNameFromContentMetadata(card);
   }
 
   if (!channelName) {
     const avatar = card.querySelector(
-      'a#avatar-link[title], a.yt-lockup-metadata-view-model__avatar[aria-label], #avatar-link[aria-label]',
+      'a#avatar-link[title], a.yt-lockup-metadata-view-model__avatar[aria-label], a[class*="Avatar"][aria-label], a[class*="avatar"][aria-label], #avatar-link[aria-label]',
     );
     const label = avatar?.getAttribute('title') || avatar?.getAttribute('aria-label');
     const cleaned = label?.replace(/^Go to channel\s+/i, '').trim();

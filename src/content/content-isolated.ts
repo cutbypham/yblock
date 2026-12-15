@@ -10,6 +10,7 @@ import {
   HIDDEN_ATTR,
   WATCH_OWNER_SELECTOR,
   applyDomFallbackFilters,
+  computeThumbButtonPosition,
   extractContextTargetFromElement,
   extractVideoIdFromHref,
   extractVideoMetadataFromCard,
@@ -486,6 +487,30 @@ function getThumbBlockButton(): HTMLButtonElement {
   return btn;
 }
 
+const STICKY_TOP_CHROME_SELECTOR = [
+  '#masthead-container',
+  'ytd-masthead',
+  '#chips-wrapper',
+  'ytd-feed-filter-chip-bar-renderer',
+  '#frosted-glass',
+].join(', ');
+
+function getStickyTopOverlayBottom(): number {
+  let maxBottom = 0;
+  const elements = document.querySelectorAll(STICKY_TOP_CHROME_SELECTOR);
+  for (const el of elements) {
+    const style = window.getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') continue;
+    if (style.position !== 'fixed' && style.position !== 'sticky') continue;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) continue;
+    if (r.top <= 160 && r.bottom > maxBottom) {
+      maxBottom = r.bottom;
+    }
+  }
+  return maxBottom;
+}
+
 function updateThumbBlockButtonPosition(): void {
   thumbUpdateRaf = null;
   if (!currentConfig.enabled || lastMouseX < 0 || lastMouseY < 0) {
@@ -496,6 +521,12 @@ function updateThumbBlockButtonPosition(): void {
   // Keep button visible while cursor is directly over the button itself
   const ptr = lastPointerTarget?.deref();
   if (thumbBtnEl && ptr && (ptr === thumbBtnEl || thumbBtnEl.contains(ptr))) {
+    return;
+  }
+
+  const minVisibleTop = getStickyTopOverlayBottom();
+  if (lastMouseY < minVisibleTop) {
+    hideThumbBlockButton();
     return;
   }
 
@@ -547,10 +578,16 @@ function updateThumbBlockButtonPosition(): void {
     return;
   }
 
+  const pos = computeThumbButtonPosition(rect, minVisibleTop);
+  if (!pos) {
+    hideThumbBlockButton();
+    return;
+  }
+
   const btn = getThumbBlockButton();
   activeThumbCard = new WeakRef(card);
-  btn.style.top = `${Math.round(rect.top + 8)}px`;
-  btn.style.left = `${Math.round(rect.left + 8)}px`;
+  btn.style.top = `${pos.top}px`;
+  btn.style.left = `${pos.left}px`;
   btn.style.display = 'inline-flex';
 }
 
@@ -604,6 +641,7 @@ window.addEventListener(
   (e: WheelEvent) => updatePointerState(e.clientX, e.clientY, e.target),
   pointerOpts,
 );
+window.addEventListener('scroll', scheduleThumbButtonUpdate, pointerOpts);
 document.addEventListener('mouseleave', hideThumbBlockButton, { passive: true });
 window.addEventListener('yt-navigate-start', hideThumbBlockButton, { passive: true });
 
