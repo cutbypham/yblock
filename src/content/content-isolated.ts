@@ -30,6 +30,19 @@ const PREVIEW_CONTAINER_SELECTOR = [
   'ytd-playable-video-preview',
 ].join(', ');
 
+// YouTube can render comment panels above the feed while leaving video cards
+// underneath them hit-testable. Never show the floating thumbnail action over
+// those panels, even when the geometric card fallback finds a card below.
+const THUMB_BUTTON_BLOCKING_SURFACE_SELECTOR = [
+  'ytd-engagement-panel-section-list-renderer',
+  'ytd-comments',
+  'ytd-comment-thread-renderer',
+  'ytd-comment-view-model',
+  'ytd-popup-container',
+  'tp-yt-iron-dropdown',
+  '[role="dialog"]',
+].join(', ');
+
 let currentConfig: YBlockConfig = DEFAULT_CONFIG;
 let currentFilter: CompiledFilter = compileConfig(DEFAULT_CONFIG);
 let filterVersion = 1;
@@ -521,6 +534,11 @@ function updateThumbBlockButtonPosition(): void {
   // Keep button visible while cursor is directly over the button itself
   const ptr = lastPointerTarget?.deref();
   if (thumbBtnEl && ptr && (ptr === thumbBtnEl || thumbBtnEl.contains(ptr))) {
+    return;
+  }
+
+  if (ptr?.closest(THUMB_BUTTON_BLOCKING_SURFACE_SELECTOR)) {
+    hideThumbBlockButton();
     return;
   }
 
