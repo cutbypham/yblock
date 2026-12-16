@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YBlock",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Fast, Chrome-only YouTube blocker for channels, videos, comments, Shorts, and more.",
   "permissions": [
     "storage",
