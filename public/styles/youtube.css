@@ -95,7 +95,8 @@ html #yblock-watch-block-btn[data-blocked="1"]:hover {
 
 #yblock-thumb-block-btn {
   position: fixed;
-  z-index: 2147483646;
+  /* Keep YouTube's own menus, notification panel, and dialogs above the shortcut. */
+  z-index: 1000;
   display: none;
   align-items: center;
   justify-content: center;

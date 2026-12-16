@@ -1,6 +1,6 @@
 {
   "name": "yblock",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Fast, Chrome-only Manifest V3 TypeScript YouTube content blocker",
   "type": "module",
