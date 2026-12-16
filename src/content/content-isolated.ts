@@ -8,6 +8,9 @@ import {
 } from '../shared/types';
 import {
   HIDDEN_ATTR,
+  CHANNEL_CARD_SELECTOR,
+  COMMENT_SELECTOR,
+  VIDEO_CARD_SELECTOR,
   WATCH_OWNER_SELECTOR,
   applyDomFallbackFilters,
   computeThumbButtonPosition,
@@ -28,6 +31,14 @@ const PREVIEW_CONTAINER_SELECTOR = [
   '#inline-preview-player',
   'ytd-inline-preview-renderer',
   'ytd-playable-video-preview',
+].join(', ');
+
+const DOM_SCAN_ITEM_SELECTOR = [
+  VIDEO_CARD_SELECTOR,
+  CHANNEL_CARD_SELECTOR,
+  COMMENT_SELECTOR,
+  'ytd-reel-shelf-renderer',
+  'ytd-rich-section-renderer',
 ].join(', ');
 
 // YouTube can render comment panels above the feed while leaving video cards
@@ -70,6 +81,8 @@ let thumbBtnEl: HTMLButtonElement | null = null;
 let thumbUpdateRaf: number | null = null;
 let domScanTimer: number | null = null;
 let toastTimer: number | null = null;
+const pendingDomScanRoots = new Set<Element>();
+let fullDomScanRequested = false;
 
 function isContextValid(): boolean {
   try {
@@ -211,22 +224,59 @@ function ensurePageBlockButton(): void {
   }
 }
 
-function scheduleDomScan(): void {
+function addDomScanRoot(root: Element): void {
+  for (const pending of pendingDomScanRoots) {
+    if (pending === root || pending.contains(root)) return;
+  }
+  for (const pending of pendingDomScanRoots) {
+    if (root.contains(pending)) pendingDomScanRoots.delete(pending);
+  }
+  pendingDomScanRoots.add(root);
+  domScanCache.delete(root);
+}
+
+function collectDomScanRoots(node: Element): boolean {
+  if (node.closest('#yblock-toast, #yblock-thumb-block-btn, #yblock-watch-block-btn')) return false;
+
+  const containingItem = node.closest(DOM_SCAN_ITEM_SELECTOR);
+  if (containingItem) {
+    const videoCard = getOutermostVideoCard(containingItem);
+    addDomScanRoot(videoCard ?? containingItem);
+    return true;
+  }
+
+  if (node.matches(DOM_SCAN_ITEM_SELECTOR)) {
+    addDomScanRoot(node);
+    return true;
+  }
+
+  if (node.querySelector(DOM_SCAN_ITEM_SELECTOR)) {
+    addDomScanRoot(node);
+    return true;
+  }
+
+  return false;
+}
+
+function scheduleDomScan(fullScan = false): void {
   if (!isContextValid()) {
     observer.disconnect();
     return;
   }
+  fullDomScanRequested ||= fullScan;
   if (domScanTimer !== null) return;
   domScanTimer = window.setTimeout(() => {
     domScanTimer = null;
     if (!isContextValid() || !document.body) return;
     ensurePageBlockButton();
-    const newlyHidden = applyDomFallbackFilters(
-      document.body,
-      currentFilter,
-      domScanCache,
-      filterVersion,
-    );
+    const roots = fullDomScanRequested ? [document.body] : Array.from(pendingDomScanRoots);
+    fullDomScanRequested = false;
+    pendingDomScanRoots.clear();
+    let newlyHidden = 0;
+    for (const root of roots) {
+      if (!root.isConnected) continue;
+      newlyHidden += applyDomFallbackFilters(root, currentFilter, domScanCache, filterVersion);
+    }
     if (newlyHidden > 0) {
       safeSendMessage({ type: 'INCREMENT_BADGE', count: newlyHidden });
     }
@@ -757,7 +807,7 @@ loadConfig().then((config) => {
   currentFilter = compileConfig(config);
   filterVersion++;
   bridgeConfigToMain(config);
-  scheduleDomScan();
+  scheduleDomScan(true);
 });
 
 watchConfig((config) => {
@@ -765,18 +815,19 @@ watchConfig((config) => {
   currentFilter = compileConfig(config);
   filterVersion++;
   bridgeConfigToMain(config);
-  scheduleDomScan();
+  scheduleDomScan(true);
 });
 
 const observer = new MutationObserver((mutations) => {
+  let hasAddedElement = false;
   for (const m of mutations) {
     for (const node of m.addedNodes) {
-      if (node.nodeType === Node.ELEMENT_NODE && (node as Element).id !== 'yblock-toast') {
-        scheduleDomScan();
-        return;
-      }
+      if (node.nodeType !== Node.ELEMENT_NODE) continue;
+      hasAddedElement = true;
+      collectDomScanRoots(node as Element);
     }
   }
+  if (hasAddedElement) scheduleDomScan();
 });
 
 if (document.documentElement) {

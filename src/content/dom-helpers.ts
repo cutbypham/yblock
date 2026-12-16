@@ -484,9 +484,14 @@ export function applyDomFallbackFilters(
   filterVersion = 0,
 ): number {
   let newlyHidden = 0;
+  const queryItems = (selector: string): Element[] => {
+    const items = Array.from(root.querySelectorAll(selector));
+    if (root instanceof Element && root.matches(selector)) items.unshift(root);
+    return items;
+  };
 
   if (!hasActiveRules(filter)) {
-    const hiddenEls = root.querySelectorAll(`[${HIDDEN_ATTR}]`);
+    const hiddenEls = queryItems(`[${HIDDEN_ATTR}]`);
     for (const el of hiddenEls) {
       el.removeAttribute(HIDDEN_ATTR);
     }
@@ -494,7 +499,7 @@ export function applyDomFallbackFilters(
   }
 
   const pageChannel = getPageChannelContext();
-  const rawCards = root.querySelectorAll(VIDEO_CARD_SELECTOR);
+  const rawCards = queryItems(VIDEO_CARD_SELECTOR);
   const cards = new Set<Element>();
   for (const raw of rawCards) {
     const outer = getOutermostVideoCard(raw);
@@ -520,7 +525,7 @@ export function applyDomFallbackFilters(
     }
   }
 
-  const channelCards = root.querySelectorAll(CHANNEL_CARD_SELECTOR);
+  const channelCards = queryItems(CHANNEL_CARD_SELECTOR);
   for (const chCard of channelCards) {
     if (scanCache && scanCache.get(chCard) === filterVersion) continue;
     scanCache?.set(chCard, filterVersion);
@@ -543,7 +548,7 @@ export function applyDomFallbackFilters(
     }
   }
 
-  const comments = root.querySelectorAll(COMMENT_SELECTOR);
+  const comments = queryItems(COMMENT_SELECTOR);
   for (const commentEl of comments) {
     if (scanCache && scanCache.get(commentEl) === filterVersion) continue;
     scanCache?.set(commentEl, filterVersion);
@@ -559,7 +564,7 @@ export function applyDomFallbackFilters(
     }
   }
 
-  const shortsShelves = root.querySelectorAll('ytd-reel-shelf-renderer, ytd-rich-section-renderer');
+  const shortsShelves = queryItems('ytd-reel-shelf-renderer, ytd-rich-section-renderer');
   for (const shelf of shortsShelves) {
     const isShortsShelf =
       shelf.tagName.toLowerCase() === 'ytd-reel-shelf-renderer' ||
