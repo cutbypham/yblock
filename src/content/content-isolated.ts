@@ -41,6 +41,20 @@ const THUMB_BUTTON_BLOCKING_SURFACE_SELECTOR = [
   'ytd-popup-container',
   'tp-yt-iron-dropdown',
   '[role="dialog"]',
+  'ytd-notification-menu-renderer',
+  'ytd-multi-page-menu-renderer',
+  '#notification-container',
+].join(', ');
+
+const THUMB_BUTTON_BLOCKING_OVERLAY_SELECTOR = [
+  'ytd-engagement-panel-section-list-renderer',
+  'ytd-comments',
+  'ytd-popup-container',
+  'tp-yt-iron-dropdown',
+  '[role="dialog"]',
+  'ytd-notification-menu-renderer',
+  'ytd-multi-page-menu-renderer',
+  '#notification-container',
 ].join(', ');
 
 let currentConfig: YBlockConfig = DEFAULT_CONFIG;
@@ -537,7 +551,23 @@ function updateThumbBlockButtonPosition(): void {
     return;
   }
 
-  if (ptr?.closest(THUMB_BUTTON_BLOCKING_SURFACE_SELECTOR)) {
+  const isOverBlockingSurface =
+    Boolean(ptr?.closest(THUMB_BUTTON_BLOCKING_SURFACE_SELECTOR)) ||
+    document
+      .elementsFromPoint(lastMouseX, lastMouseY)
+      .some((el) => Boolean(el.closest(THUMB_BUTTON_BLOCKING_SURFACE_SELECTOR))) ||
+    Array.from(document.querySelectorAll(THUMB_BUTTON_BLOCKING_OVERLAY_SELECTOR)).some((el) => {
+      const rect = el.getBoundingClientRect();
+      return (
+        rect.width > 0 &&
+        rect.height > 0 &&
+        lastMouseX >= rect.left &&
+        lastMouseX <= rect.right &&
+        lastMouseY >= rect.top &&
+        lastMouseY <= rect.bottom
+      );
+    });
+  if (isOverBlockingSurface) {
     hideThumbBlockButton();
     return;
   }
