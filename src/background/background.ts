@@ -215,12 +215,16 @@ chrome.runtime.onMessage.addListener((msg: BackgroundMessage, sender, sendRespon
   }
 
   if (msg?.type === 'BLOCK_CHANNEL') {
-    blockChannel(msg.channelId, msg.channelName).then((label) => sendResponse({ ok: Boolean(label) }));
+    blockChannel(msg.channelId, msg.channelName)
+      .then((label) => sendResponse({ ok: Boolean(label) }))
+      .catch(() => sendResponse({ ok: false }));
     return true;
   }
 
   if (msg?.type === 'UNBLOCK_CHANNEL' || msg?.type === 'UNDO_BLOCK') {
-    undoBlock(msg).then(() => sendResponse({ ok: true }));
+    undoBlock(msg)
+      .then(() => sendResponse({ ok: true }))
+      .catch(() => sendResponse({ ok: false }));
     return true;
   }
 

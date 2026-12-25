@@ -87,28 +87,40 @@ export async function saveConfig(config: YBlockConfig): Promise<YBlockConfig> {
   return sanitized;
 }
 
+let configLock: Promise<unknown> = Promise.resolve();
+
+function withConfigLock<T>(fn: () => Promise<T>): Promise<T> {
+  const next = configLock.then(fn, fn);
+  configLock = next.catch(() => {});
+  return next;
+}
+
 export async function addRuleToConfig(
   field: keyof FilterRules,
   value: string,
 ): Promise<{ config: YBlockConfig; added: boolean }> {
-  const trimmed = value.trim();
-  const config = await loadConfig();
-  if (!trimmed) return { config, added: false };
-  if (config.filterRules[field].includes(trimmed)) {
-    return { config, added: false };
-  }
-  config.filterRules[field].push(trimmed);
-  const saved = await saveConfig(config);
-  return { config: saved, added: true };
+  return withConfigLock(async () => {
+    const trimmed = value.trim();
+    const config = await loadConfig();
+    if (!trimmed) return { config, added: false };
+    if (config.filterRules[field].includes(trimmed)) {
+      return { config, added: false };
+    }
+    config.filterRules[field].push(trimmed);
+    const saved = await saveConfig(config);
+    return { config: saved, added: true };
+  });
 }
 
 export async function removeRuleFromConfig(
   field: keyof FilterRules,
   value: string,
 ): Promise<YBlockConfig> {
-  const config = await loadConfig();
-  config.filterRules[field] = config.filterRules[field].filter((item) => item !== value);
-  return saveConfig(config);
+  return withConfigLock(async () => {
+    const config = await loadConfig();
+    config.filterRules[field] = config.filterRules[field].filter((item) => item !== value);
+    return saveConfig(config);
+  });
 }
 
 export function watchConfig(callback: (config: YBlockConfig) => void): () => void {
