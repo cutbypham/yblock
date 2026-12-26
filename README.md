@@ -2,6 +2,19 @@
 
 A fast, Chrome-only Manifest V3 TypeScript extension for blocking YouTube channels, videos, comments, Shorts, Movies, Mixes, and watched videos.
 
+## Screenshots
+
+| Hover Block Button on Thumbnail | Undo Toast |
+| :---: | :---: |
+| ![Hover Block button on YouTube thumbnail](docs/screenshots/thumbnail-block.png) | ![Undo toast after blocking a channel](docs/screenshots/undo-toast.png) |
+
+| Block Button on Channel Page | Popup UI |
+| :---: | :---: |
+| ![Block button in YouTube channel header](docs/screenshots/channel-page-block.png) | ![YBlock popup controls](docs/screenshots/popup.png) |
+
+### Full Rules & Settings
+![YBlock Settings page](docs/screenshots/options.png)
+
 ## Features
 
 - **Channel & Video Filtering:** Block by channel name, channel ID / `@handle`, video ID, or video title (supports plain text and `/regex/flags`).
@@ -18,7 +31,11 @@ A fast, Chrome-only Manifest V3 TypeScript extension for blocking YouTube channe
   - Optional **Auto "Not interested" on Home** toggle.
 - **Popup & Options UI:** Quick toggles, full rule editor, light/dark theme support, and JSON import/export.
 
-## Installation (Load Unpacked)
+## Installation
+
+- **Chrome Web Store:** [Install YBlock on the Chrome Web Store](https://chromewebstore.google.com/detail/cobnhcbgpednclacnplnokcelaookhfh) *(currently pending review — link goes live once approved)*
+
+### Manual (Load Unpacked)
 
 1. Download the built `yblock-*.zip` from the latest [GitHub Actions](https://github.com/cutbypham/yblock/actions) artifact or [Releases](https://github.com/cutbypham/yblock/releases) (or build locally—see below).
 2. Extract the zip so you have the `dist/` folder.
