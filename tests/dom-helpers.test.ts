@@ -262,4 +262,54 @@ describe('dom-helpers', () => {
       channelName: 'Paolo fromTOKYO',
     });
   });
+
+  it('extracts metadata from classic and modern end-screen videowall stills', () => {
+    const classicStill = toMockElement({
+      tagName: 'a',
+      classes: ['ytp-videowall-still', 'ytp-suggestion-set'],
+      attrs: { href: '/watch?v=classic1234' },
+      children: [
+        {
+          tagName: 'span',
+          classes: ['ytp-videowall-still-info-title'],
+          textContent: 'The $230,000,000 Crypto Scam',
+        },
+        {
+          tagName: 'span',
+          classes: ['ytp-videowall-still-info-author'],
+          textContent: 'Joe Bartolozzi • 2M views • 2 years ago',
+        },
+      ],
+    });
+
+    expect(extractVideoMetadataFromCard(classicStill)).toMatchObject({
+      videoId: 'classic1234',
+      title: 'The $230,000,000 Crypto Scam',
+      channelName: 'Joe Bartolozzi',
+    });
+
+    const modernStill = toMockElement({
+      tagName: 'a',
+      classes: ['ytp-modern-videowall-still'],
+      attrs: { href: '/watch?v=modern12345' },
+      children: [
+        {
+          tagName: 'span',
+          classes: ['ytp-modern-videowall-still-info-title'],
+          textContent: 'The $230,000,000 Crypto Scam',
+        },
+        {
+          tagName: 'span',
+          classes: ['ytp-modern-videowall-still-info-author'],
+          textContent: 'Joe Bartolozzi',
+        },
+      ],
+    });
+
+    expect(extractVideoMetadataFromCard(modernStill)).toMatchObject({
+      videoId: 'modern12345',
+      title: 'The $230,000,000 Crypto Scam',
+      channelName: 'Joe Bartolozzi',
+    });
+  });
 });

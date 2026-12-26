@@ -21,6 +21,8 @@ export const VIDEO_CARD_SELECTOR = [
   'ytd-compact-movie-renderer',
   'ytd-radio-renderer',
   'ytd-compact-radio-renderer',
+  'a.ytp-videowall-still',
+  'a.ytp-modern-videowall-still',
 ].join(', ');
 
 export const COMMENT_SELECTOR = 'ytd-comment-thread-renderer, ytd-comment-view-model';
@@ -307,7 +309,9 @@ export function extractVideoMetadataFromCard(card: Element): VideoMetadata {
   const link = card.querySelector<HTMLAnchorElement>(
     'a#thumbnail[href], a#video-title-link[href], a#video-title[href], a.yt-lockup-view-model__content-image[href], a.yt-lockup-metadata-view-model__title[href], a[class*="ContentImage"][href], a[class*="Title"][href], a[href*="/watch?v="], a[href*="/shorts/"]',
   );
-  const href = link?.getAttribute('href');
+  const href =
+    (card.tagName.toLowerCase() === 'a' ? card.getAttribute('href') : null) ??
+    link?.getAttribute('href');
   const videoId = extractVideoIdFromHref(href);
   const isShort =
     card.tagName.toLowerCase() === 'ytd-reel-item-renderer' ||
@@ -315,7 +319,7 @@ export function extractVideoMetadataFromCard(card: Element): VideoMetadata {
     Boolean(href?.includes('/shorts/'));
 
   const titleEl = card.querySelector(
-    '#video-title, #video-title-link, h3 a, .yt-lockup-metadata-view-model__title, .ytLockupMetadataViewModelTitle, .shortsLockupViewModelHostMetadataTitle',
+    '#video-title, #video-title-link, h3 a, .yt-lockup-metadata-view-model__title, .ytLockupMetadataViewModelTitle, .shortsLockupViewModelHostMetadataTitle, .ytp-videowall-still-info-title, .ytp-modern-videowall-still-info-title',
   );
   const title = titleEl?.textContent?.trim() || undefined;
 
@@ -353,6 +357,18 @@ export function extractVideoMetadataFromCard(card: Element): VideoMetadata {
           'ytd-channel-name #text, ytd-channel-name yt-formatted-string, #channel-name #text, #byline-container #text, #byline',
         )
         ?.textContent?.trim() || undefined;
+  }
+
+  if (!channelName) {
+    const videowallAuthor = card
+      .querySelector('.ytp-videowall-still-info-author, .ytp-modern-videowall-still-info-author')
+      ?.textContent?.trim();
+    if (videowallAuthor) {
+      const cleaned = videowallAuthor.split(/\s*[•·]\s*/)[0]?.trim();
+      if (cleaned && !NON_CHANNEL_METADATA_RE.test(cleaned)) {
+        channelName = cleaned;
+      }
+    }
   }
 
   if (!channelName) {

@@ -304,4 +304,81 @@ describe('yt-data-pruner', () => {
     expect(removed).toBe(2);
     expect(data.contents).toHaveLength(0);
   });
+
+  it('prunes blocked endScreenVideoRenderer and endScreenPlaylistRenderer items', () => {
+    const filter = compileConfig({
+      ...DEFAULT_CONFIG,
+      filterRules: {
+        ...DEFAULT_CONFIG.filterRules,
+        channelIds: ['@JoeBartolozzi'],
+      },
+      ui: {
+        ...DEFAULT_CONFIG.ui,
+        hideMixes: true,
+      },
+    });
+
+    const data = {
+      playerOverlays: {
+        playerOverlayRenderer: {
+          endScreen: {
+            watchNextEndScreenRenderer: {
+              results: [
+                {
+                  endScreenVideoRenderer: {
+                    videoId: 'scam123',
+                    title: { simpleText: 'The $230,000,000 Crypto Scam' },
+                    shortBylineText: {
+                      runs: [
+                        {
+                          text: 'Joe Bartolozzi',
+                          navigationEndpoint: {
+                            browseEndpoint: {
+                              browseId: 'UCjoe123',
+                              canonicalBaseUrl: '/@JoeBartolozzi',
+                            },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                },
+                {
+                  endScreenPlaylistRenderer: {
+                    playlistId: 'RDmix123',
+                    title: { simpleText: 'Mix - Music' },
+                  },
+                },
+                {
+                  endScreenVideoRenderer: {
+                    videoId: 'ok123',
+                    title: { simpleText: '4 Weeks with DJI Osmo Nano - My Honest Thoughts' },
+                    shortBylineText: {
+                      runs: [
+                        {
+                          text: 'TechTok',
+                          navigationEndpoint: {
+                            browseEndpoint: {
+                              browseId: 'UCtechtok',
+                              canonicalBaseUrl: '/@TechTok',
+                            },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        },
+      },
+    };
+
+    const removed = pruneYouTubeData(data, filter);
+    expect(removed).toBe(2);
+    const results = data.playerOverlays.playerOverlayRenderer.endScreen.watchNextEndScreenRenderer.results;
+    expect(results).toHaveLength(1);
+    expect(results[0]?.endScreenVideoRenderer?.videoId).toBe('ok123');
+  });
 });

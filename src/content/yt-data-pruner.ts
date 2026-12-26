@@ -197,6 +197,8 @@ function isVideoNode(node: JsonRecord): boolean {
     node.compactVideoRenderer ||
     node.gridVideoRenderer ||
     node.playlistVideoRenderer ||
+    node.endScreenVideoRenderer ||
+    node.endScreenPlaylistRenderer ||
     node.reelItemRenderer ||
     node.shortsLockupViewModel ||
     node.lockupViewModel ||
@@ -221,6 +223,7 @@ function isBlockedVideoNode(node: JsonRecord, filter: CompiledFilter): boolean {
     'compactVideoRenderer',
     'gridVideoRenderer',
     'playlistVideoRenderer',
+    'endScreenVideoRenderer',
   ] as const;
 
   for (const key of videoKeys) {
@@ -228,6 +231,17 @@ function isBlockedVideoNode(node: JsonRecord, filter: CompiledFilter): boolean {
     if (inner) {
       return shouldBlockVideo(filter, extractVideoFromStandardRenderer(inner));
     }
+  }
+
+  const endScreenPlaylist = asRecord(node.endScreenPlaylistRenderer);
+  if (endScreenPlaylist) {
+    const playlistId =
+      typeof endScreenPlaylist.playlistId === 'string' ? endScreenPlaylist.playlistId : undefined;
+    const isMix = typeof playlistId === 'string' && playlistId.startsWith('RD');
+    return shouldBlockVideo(
+      filter,
+      extractVideoFromStandardRenderer(endScreenPlaylist, { isMix }),
+    );
   }
 
   const reel = asRecord(node.reelItemRenderer);
